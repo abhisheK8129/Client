@@ -1,5 +1,4 @@
 import React, { useContext } from "react";
-import { songsData } from "../assets/Data/data.js";
 import { IoMdRepeat, IoMdSkipForward } from "react-icons/io";
 import { IoMdSkipBackward } from "react-icons/io";
 import { IoIosPlayCircle } from "react-icons/io";
@@ -38,40 +37,33 @@ export const PlayerComponent = () => {
     audioRef,
     setPreVolume,
     toMute,
+    artistData,
   } = useContext(PlayerContext);
 
   const VolumeIcon = volume === 0 ? FaVolumeMute : FaVolumeUp;
 
-  return (
+  return track ? (
     <div className="h-[10%]  lg:w-full px-4 text-white bg-black   flex justify-between items-center ">
       {/* left side  */}
       <div className="px-2  lg:flex items-center  gap-4 lg:w-[500px] sm:w-[100px] flex-shrink-0">
-        <img src={track?.image} className="w-12 rounded-xl" alt="No image" />
+        <img
+          src={track?.image || track?.songImage}
+          className="w-12 rounded-xl"
+          alt="No image"
+        />
         <div className="hidden lg:block">
           <h1>{track.name}</h1>
           <span>
-            <a href="#" className="opacity-50 hover:underline hover:opacity-90">
-              {track.artistName1}
-            </a>
             <a
               href="#"
-              className="opacity-50   hover:underline hover:opacity-90"
+              className="opacity-50 text-[17px] hover:underline hover:opacity-90 font-bold"
             >
-              {track.artistName2}
-            </a>
-            <a
-              href="#"
-              className="opacity-50   hover:underline hover:opacity-90"
-            >
-              {track.artistName3}
-            </a>
-            <a
-              href="#"
-              className="opacity-50   hover:underline hover:opacity-90"
-            >
-              {track.artistName4}
+              {track?.songName}
             </a>
           </span>
+          <p className="text-[12px] opacity-50 hover:underline hover:opacity-90 font-medium">
+            {track?.artistName}
+          </p>
         </div>
       </div>
 
@@ -208,7 +200,6 @@ export const PlayerComponent = () => {
             <VolumeIcon
               size={20}
               className="opacity-60 hover:opacity-90 hover:scale-105"
-              
             />
             <span className="absolute text-[14px]  group-hover:block -right-4      whitespace-nowrap  px-3  rounded-2xl bg-gray-500/60  hidden  -top-8">
               Mute
@@ -232,7 +223,7 @@ export const PlayerComponent = () => {
               //  update prevVolume if volume > 0
               if (newVolume > 0) setPreVolume(newVolume);
 
-              // Set muted property based on slider position
+              
             }}
             className="w-[100px] h-1 bg-gray-700 appearance-none cursor-pointer"
           />
@@ -260,5 +251,5 @@ export const PlayerComponent = () => {
         </button>
       </div>
     </div>
-  );
+  ) : null;
 };

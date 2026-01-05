@@ -1,4 +1,4 @@
-import { artistData, songsData } from "@/assets/Data/data";
+import axios from "axios";
 import { createContext, useEffect, useRef, useState } from "react";
 
 export const PlayerContext = createContext();
@@ -8,12 +8,18 @@ const PlayerContextProvider = (props) => {
   const seekBg = useRef();
   const seekBar = useRef();
 
+  const url = import.meta.env.VITE_BACKEND_URL;
+
   // useStates
-  const [track, setTrack] = useState(songsData[3]);
   // const [currentIndex, setCurrentIndex] = useState(null);
   // const [currentQueue, setCurrentQueue] = useState([]);
-  const [volume, setVolume] = useState(0.7);
-  const [preVolume, setPreVolume] = useState(0.7);
+  const [songsData, setSongsData] = useState([]);
+  const [albumData, setAlbumData] = useState([]);
+  const [artistData, setArtistData] = useState([]);
+  const [track, setTrack] = useState(songsData[0]);
+
+  const [volume, setVolume] = useState(0.2);
+  const [preVolume, setPreVolume] = useState(0.8);
   const [playStatus, setPlayStatus] = useState(false);
   const [time, setTime] = useState({
     currentTime: {
@@ -32,29 +38,62 @@ const PlayerContextProvider = (props) => {
     setPlayStatus(true);
   };
 
+  // get the data
+  const getSongData = async () => {
+    try {
+      const response = await axios.get(`${url}/api/song/list`);
+      if (response.data.success) {
+        setSongsData(response.data.songs);
+        setTrack(response.data.songs[4]);
+      }
+    } catch (err) {
+      console.log(err, "got some error...");
+    }
+  };
+
+  const getArtistData = async () => {
+    try {
+      const response = await axios.get(`${url}/api/artist/get`);
+      if (response.data.success) {
+        setArtistData(response.data.artist);
+      }
+    } catch (err) {
+      console.log(err, "got some error...");
+    }
+  };
+  // get the album data
+  const getAlbumData = async () => {
+    try {
+      const response = await axios.get(`${url}/api/album/list`);
+      if (response.data.success) {
+        setAlbumData(response.data.albums);
+      }
+    } catch (err) {
+      console.log(err, "got some error...");
+    }
+  };
+
   // to mute the volume
   const toMute = () => {
     // if no audio is available
-    if(!audioRef.current) return
-    // to unmute 
-    if(audioRef.current.volume === 0 || audioRef.current.muted){
+    if (!audioRef.current) return;
+    // to unmute
+    if (audioRef.current.volume === 0 || audioRef.current.muted) {
       // if preVolume is greater than 0 then set preVolume otherwise set the volume to 0.5
       // const beforeMutedVolume = preVolume > 0 ? preVolume : 0.5
-      const beforeMutedVolume =  0.5
-      audioRef.current.volume  = beforeMutedVolume
-      audioRef.current.muted = false // false the mute
+      const beforeMutedVolume = 0.5;
+      audioRef.current.volume = beforeMutedVolume;
+      audioRef.current.muted = false; // false the mute
 
-      setVolume(beforeMutedVolume)
-    }
-    else{
+      setVolume(beforeMutedVolume);
+    } else {
       // to mute
-      setPreVolume(audioRef.current.volume)
-      audioRef.current.volume = 0
-      audioRef.current.muted = true
-      setVolume(0)
+      setPreVolume(audioRef.current.volume);
+      audioRef.current.volume = 0;
+      audioRef.current.muted = true;
+      setVolume(0);
     }
-
-  }
+  };
 
   // to pause the function
   const pauseFun = () => {
@@ -63,10 +102,13 @@ const PlayerContextProvider = (props) => {
   };
 
   const previous = async () => {
-    if (track.id > 0) {
-      await setTrack(songsData[track.id - 1]);
-      await audioRef.current.play();
-      await setPlayStatus(true);
+    const currentIndex = songsData.findIndex((item) => item._id === track._id);
+
+    if (currentIndex > 0) {
+      setTrack(songsData[currentIndex - 1]);
+      setPlayStatus(true);
+    } else {
+      console.log("this is the first song...");
     }
     // if (currentQueue.length === 0) return;
     // const newIndex = (currentIndex - 1) % currentQueue.length;
@@ -86,11 +128,22 @@ const PlayerContextProvider = (props) => {
   };
 
   const next = async () => {
-    if (track.id < songsData.length - 3) {
-      await setTrack(songsData[track.id + 1]);
-      await audioRef.current.play();
-      await setPlayStatus(true);
+    // for only frontend part
+    // if (track.id < songsData.length - 3) {
+    //   await setTrack(songsData[track.id + 1]);
+    //   await audioRef.current.play();
+    //   await setPlayStatus(true);
+    // }
+
+    // when using for full stack
+    const currentInd = songsData.findIndex((n) => n._id === track._id);
+    if (currentInd < songsData.length - 1) {
+      setTrack(songsData[currentInd + 1]);
+      setPlayStatus(true);
+    } else {
+      console.log("this is the last");
     }
+
     //  if (currentQueue.length === 0) return;
     // const newIndex = (currentIndex + 1) % currentQueue.length;
     // await setCurrentIndex(newIndex);
@@ -102,44 +155,61 @@ const PlayerContextProvider = (props) => {
     //   image: nextSong.img,
     //   artistName1: nextSong.artistName,
     // };
-
-    await setTrack(newTrack);
-    await audioRef.current.play();
-    await setPlayStatus(true);
   };
-  // created the different playFunction for songs according to artist
-  const playTheArtistSongsUsingId = async (artistId, index) => {
-    const artist = await artistData[artistId];
 
-    if (!artist || !artist.songList) {
-      console.log("Artist or song list not found.");
-      return;
+  // created the different playFunction for songs according to artist
+  const playTheArtistSongsUsingId = async (artistId) => {
+    // const artist = await artistData[artistId];
+
+    // if (!artist || !artist.songList) {
+    //   console.log("Artist or song list not found.");
+    //   return;
+    // }
+    // const selectedSong = await artist.songList[index];
+    // const newTrack = {
+    //   file: selectedSong.file,
+    //   name: selectedSong.name,
+    //   image: selectedSong.img,
+    //   artistName1: selectedSong.artistName,
+    // };
+    // await setTrack(newTrack);
+    // await audioRef.current.play();
+    // await setPlayStatus(true);
+
+    var selectedSong = null;
+
+    artistData.forEach((artistSongs) => {
+      const foundYourSong = artistSongs.songs.find((s) => s._id === artistId);
+      if (foundYourSong) {
+        selectedSong = { ...foundYourSong, artistName: artistSongs.name };
+      }
+    });
+    if (selectedSong) {
+      setTrack(selectedSong);
+      audioRef.current.play();
+      setPlayStatus(true);
+    } else {
+      console.error("song not found", artistId);
     }
-    const selectedSong = await artist.songList[index];
-    const newTrack = {
-      file: selectedSong.file,
-      name: selectedSong.name,
-      image: selectedSong.img,
-      artistName1: selectedSong.artistName,
-    };
-    await setTrack(newTrack);
-    await audioRef.current.play();
-    await setPlayStatus(true);
   };
   // nativeEvent,offsetX
 
   const seekSong = async (e) => {
     audioRef.current.currentTime =
       (e.nativeEvent.offsetX / seekBg.current.offsetWidth) *
-      audioRef.current.duration
+      audioRef.current.duration;
   };
 
   // to play the songs using song id
   const playTheSongUsingId = async (id) => {
-    await setTrack(songsData[id]);
-    await audioRef.current.play();
-    await setPlayStatus(true);
+    const selectedSong = songsData.find((song) => song._id === id);
+
+    if (selectedSong) {
+      setTrack(selectedSong);
+      setPlayStatus(true);
+    }
   };
+
   // const playTheArtistSongsUsingId = async (artistId, index) => {
   //   const artist = artistData[artistId];
   //   const selectedSong = artist.songList[index];
@@ -177,8 +247,25 @@ const PlayerContextProvider = (props) => {
     volume,
     setVolume,
     setPreVolume,
-    toMute
+    toMute,
+    songsData,
+    albumData,
+    artistData,
   };
+
+  useEffect(() => {
+    if (track && playStatus) {
+      audioRef.current.play().catch((err) => {
+        console.error("playback failed", err);
+      });
+    }
+  }, [track]);
+
+  useEffect(() => {
+    getSongData();
+    getAlbumData();
+    getArtistData();
+  }, []);
 
   useEffect(() => {
     audioRef.current.ontimeupdate = () => {

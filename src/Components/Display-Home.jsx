@@ -1,14 +1,16 @@
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { NavbarComponent } from "./Navbar";
 import { AlbumsComponent } from "./Albums";
-import { artistData, FeaturedCharts, songsData } from "../assets/Data/data.js";
 import { SongsComponent } from "./Songs";
 import { ArtistComponent } from "./Artist";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
+import { PlayerContext } from "@/context/PlayerContext";
 export const DisplayHomeComponent = () => {
   const songScrollRef = useRef(null);
   const artistScrollRef = useRef(null);
   const chartScrollRef = useRef(null);
+
+  const { songsData, albumData, artistData } = useContext(PlayerContext);
 
   const toScroll = (ref, direction) => {
     const container = ref.current;
@@ -23,7 +25,7 @@ export const DisplayHomeComponent = () => {
 
   return (
     <>
-      <div className="flex gap-3 cursor-pointer text-[15px]">
+      <div className="flex gap-3  cursor-pointer text-[15px]">
         <p className="bg-white hover:opacity-90 font-medium text-black rounded-full px-3">
           All
         </p>
@@ -55,16 +57,13 @@ export const DisplayHomeComponent = () => {
           className="flex overflow-x-scroll no-scrollbar   mt-1 gap-5"
           ref={songScrollRef}
         >
-          {songsData.map((songs, index) => (
+          {songsData.map((song, index) => (
             <SongsComponent
-              id={songs?.id}
+              id={song?._id}
               key={index}
-              image={songs?.image}
-              name={songs?.name}
-              description={songs?.description}
-              artistName1={songs?.artistName1}
-              artistName2={songs?.artistName2}
-              artistName3={songs?.artistName3}
+              image={song?.image}
+              name={song?.name}
+              description={song?.description}
             />
           ))}
         </div>
@@ -97,13 +96,12 @@ export const DisplayHomeComponent = () => {
           className="flex  overflow-x-scroll no-scrollbar  mt-1 gap-5"
           ref={artistScrollRef}
         >
-          {artistData.map((artistNames, index) => (
+          {artistData.map((item, index) => (
             <ArtistComponent
-              id={artistNames?.id}
+              id={item?._id}
               key={index}
-              image={artistNames?.image}
-              name={artistNames?.name}
-              description={artistNames?.description}
+              image={item?.artistImage}
+              name={item?.artistName}
             />
           ))}
         </div>
@@ -116,11 +114,11 @@ export const DisplayHomeComponent = () => {
         </button>
       </div>
 
-      {/* charts */}
+      {/* charts / album */}
       <div className="w-full relative">
         <button
           onClick={() => toScroll(chartScrollRef, "left")}
-          className="absolute cursor-pointer left-[-2px] z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full top-1/2 -translate-y-1/2"
+          className="absolute cursor-pointer left-2 z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full top-1/2 -translate-y-1/2"
         >
           <FaChevronLeft size={20} />
         </button>
@@ -135,9 +133,9 @@ export const DisplayHomeComponent = () => {
           className="flex overflow-x-scroll no-scrollbar  mt-1 gap-5"
           ref={chartScrollRef}
         >
-          {FeaturedCharts.map((featuredItems, index) => (
+          {albumData.map((featuredItems, index) => (
             <AlbumsComponent
-              id={featuredItems?.id}
+              id={featuredItems?._id}
               key={index}
               image={featuredItems?.image}
               name={featuredItems?.name}

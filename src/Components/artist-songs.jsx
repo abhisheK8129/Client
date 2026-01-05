@@ -1,50 +1,80 @@
-import { artistData, songsData } from "@/assets/Data/data";
 import { PlayerContext } from "@/context/PlayerContext";
 import { Play } from "lucide-react";
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { useMemo } from "react";
+import { MdVerified } from "react-icons/md";
 import { useParams } from "react-router-dom";
 
 export const ArtistSongsComponent = () => {
-  const { playTheArtistSongsUsingId } = useContext(PlayerContext);
+  const { playTheArtistSongsUsingId, artistData } = useContext(PlayerContext);
   const { id } = useParams();
-  const artist = artistData.find((a) => a.id === Number(id));
+  const [artist, setArtist] = useState(null);
+
+  useEffect(() => {
+    setArtist(null);
+    const currArtist = artistData.find((item) => item._id === id);
+    if (currArtist) {
+      setArtist(currArtist);
+    }
+  }, [id, artistData]);
+
+  if (!artist) return <div className="p-20 text-white">Loading Artist...</div>;
 
   return (
     <>
-      <div className="relative ">
-        <img
-          src={artist.image}
-          className="w-[300px] h-[300px] object-top rounded-xl"
-        />
-
-        <p className="absolute  bottom-3 left-3 text-white text-xl font-bold">
-          {artist.name}
-        </p>
-      </div>
-   
-
-      {artist.songList.map((artistSongs, index) => (
-        <div
-          onClick={() => playTheArtistSongsUsingId(artist.id, index)}
-          key={index}
-          className="flex justify-between items-center p-2 gap-2 mt-4  rounded-2xl  hover:bg-[#ffffff2b]"
-        >
-
-          <div className="flex">
-            <p className="text-white text-[15px]">
-              <b className="mr-4 ">{index + 1}</b>
-              <img
-                src={artistSongs.img}
-                className="w-10 inline mr-2"
-                alt="song image"
-              />
-            </p>
-            <p>{artistSongs.name}</p>
+      <div className="">
+        <div className="relative w-full overflow-hidden ">
+          <div className="flex absolute bottom-18 left-[2vh] items-center gap-1 text-blue-400">
+            <MdVerified size={24} />
+            <span className="text-sm font-bold text-white uppercase">
+              Verified Artist
+            </span>
           </div>
-          
-          <p>{artistSongs.duration}</p>
+
+          <img
+            src={artist?.artistImage}
+            className=" rounded-2xl w-[350px] h-[350px] object-cover"
+            alt={artist?.name}
+          />
+
+          <h1 className="absolute bottom-3 left-3 text-white text-3xl font-bold drop-shadow-md">
+            {artist?.name}
+          </h1>
         </div>
-      ))}
+
+        <h2 className="text-2xl font-bold mt-8 mb-4">Popular</h2>
+
+        {artist?.songs && artist.songs.length > 0 ? (
+          artist.songs.map((song, index) => (
+            <div
+              onClick={() => playTheArtistSongsUsingId(song._id)}
+              key={song._id}
+              className="flex justify-between items-center p-3 rounded-2xl hover:bg-[#ffffff1a] transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-4">
+                <span className="text-white/70 w-4">{index + 1}</span>
+                <img
+                  src={song.songImage}
+                  className="w-12 h-12 rounded shadow-sm"
+                  alt="song"
+                />
+                <div>
+                  <p className="text-white font-bold">{song.songName}</p>
+                  <p className="text-sm text-white/70 font-medium">
+                    {artist?.name}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-white/70 text-sm">{song.duration}</p>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500 italic">
+            No songs uploaded for this artist yet.
+          </p>
+        )}
+      </div>
     </>
   );
 };

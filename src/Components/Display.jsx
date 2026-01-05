@@ -1,40 +1,40 @@
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { Route, Routes, useLocation, useParams } from "react-router-dom";
 import { DisplayHomeComponent } from "./Display-Home";
 import { DisplayAlbumComponent } from "./Display-Album";
-import { artistData, FeaturedCharts } from "@/assets/Data/data";
 import { ArtistSongsComponent } from "./artist-songs";
+import { PlayerContext } from "@/context/PlayerContext";
 
 export const DisplayComponent = () => {
   const displayRef = useRef();
   const bgRef = useRef();
   const location = useLocation();
 
+  const { albumData, artistData } = useContext(PlayerContext);
+
   const isAlbum = location.pathname.includes("album");
-  const albumId = isAlbum ? location.pathname.slice(-1) : "";
-  const bgColor = FeaturedCharts[Number(albumId)].bgColor;
+  const albumId = isAlbum ? location.pathname.split("/").pop() : "";
+  const bgColor = isAlbum
+    ? albumData.find((x) => x._id === albumId)?.bgColor
+    : "#121212";
 
   const isArtist = location.pathname.includes("artist");
-  const artistId = isArtist ? location.pathname.slice(-1) : "";
-  const artistBgColor = artistData[Number(artistId)].artistBgColor;
+  const artistId = isArtist ? location.pathname.split("/").pop() : "";
+  const artistBgClr = isArtist
+    ? artistData.find((z) => z._id === artistId)?.songs[0]?.bgColor
+    : "#121212";
 
   useEffect(() => {
-    if (albumId) {
-      // displayRef.current.style.background = ` linear-gradient(to right, red 20%, yellow 50%, green 80%)(${bgColor}, #121212)`;
-      displayRef.current.style.background = `linear-gradient(to bottom, ${bgColor} 50%, black 80%)`;
-    } else {
-      displayRef.current.style.background = `#121212`;
+    if (displayRef.current) {
+      if (isAlbum && bgColor) {
+        displayRef.current.style.background = `linear-gradient(to bottom,${bgColor} 0%, #121212 100%)`;
+      } else if (isArtist && artistBgClr) {
+        displayRef.current.style.background = `linear-gradient(to bottom, ${artistBgClr} 0%, #121212 100%)`;
+      } else {
+        displayRef.current.style.background = "#121212";
+      }
     }
-  });
-
-  useEffect(() => {
-    if (artistId) {
-      // displayRef.current.style.background = ` linear-gradient(to right, red 20%, yellow 50%, green 80%)(${bgColor}, #121212)`;
-      displayRef.current.style.background = `linear-gradient(to bottom, ${artistBgColor} 10%, black 80%)`;
-    } else {
-      displayRef.current.style.background = `black`;
-    }
-  });
+  }, [isAlbum, isArtist, bgColor, artistBgClr]);
 
   return (
     <div
@@ -43,8 +43,22 @@ export const DisplayComponent = () => {
     >
       <Routes>
         <Route path="/" element={<DisplayHomeComponent />}></Route>
-        <Route path="/album/:id" element={<DisplayAlbumComponent />}></Route> 
-        <Route path="/artist/:id" element={<ArtistSongsComponent />}></Route>
+        <Route
+          path="/album/:id"
+          element={
+            <DisplayAlbumComponent
+              album={albumData.find((x) => x._id == albumId)}
+            />
+          }
+        ></Route>
+        <Route
+          path="/artist/:id"
+          element={
+            <ArtistSongsComponent
+              artist={artistData.find((y) => y._id === artistId)}
+            />
+          }
+        ></Route>
       </Routes>
     </div>
   );

@@ -38,7 +38,7 @@ export const NavbarComponent = () => {
           </button>
           <input
             type="search"
-            className="lg:w-[400px]   md:w-[200px] sm:w-[50px] focus-visible::border-none"
+            className="lg:w-[400px]   md:w-[200px] focus:outline-none sm:w-[50px] border-none"
             placeholder="What do you want to play?"
           />
           <div className="flex">
@@ -96,64 +96,4 @@ export const NavbarComponent = () => {
 
 
 
-// export const MenuItems = () =>{
-//   return(
-
-//     <div className="lg:hidden flex justify-between">
-//        <div className="flex gap-8 items-center ">
-//         <div className="cursor-pointer">
-//           <FaSpotify size={30} />
-//         </div>
-//         <div>
-//           <button className="relative cursor-pointer group ">
-//             <GoHomeFill size={30} />
-//             <span className="absolute  rounded-lg px-2 py-1 font-medium right-0.4  text-[14px] bg-gray-500/60 top-10 hidden group-hover:block">
-//               Home
-//             </span>
-//           </button>
-//         </div>
-//         <div className=" flex items-center  gap-2 rounded-4xl  p-2 bg-gray-400/30 hover:bg-gray-400/40 ">
-//           <button className="relative group cursor-pointer ">
-//             <IoSearch size={30} className="opacity-70" />
-//             <span className="absolute rounded-lg px-2 py-1 font-medium left-0.5  text-[14px] bg-gray-500/50 top-10 hidden group-hover:block">
-//               Search
-//             </span>
-//           </button>
-//           <input
-//             type="search"
-//             className="w-full focus-visible::border-none"
-//             placeholder="What do you want to play?"
-//           />
-//           <div className="flex">
-//             <RxDividerVertical size={30} className="opacity-30" />
-//             <button className="relative group cursor-pointer">
-//               <TbBrowserCheck size={25} className="opacity-70" />
-//               <span className="absolute rounded-lg px-2 py-1 font-medium right-0.5  text-[14px] bg-gray-500/50 top-10 hidden group-hover:block">
-//                 Browse
-//               </span>
-//             </button>
-//           </div>
-//         </div>
-//       </div>
-
-//     <Sheet>
-//       <SheetTrigger>
-//        <Button
-//               variant="outline"
-//               size="icon"
-//               className="lg:hidden mx-4 bg-white border-none cursor-pointer"
-//             >
-//               <Menu className="text-black" />
-//               <span className="sr-only">Toggle Header menu</span>
-//             </Button>
-//             <SheetContent side="left" className='w-full max-w-xs px-3 py-5 gap-2'>
-//               write something here
-//             </SheetContent>
-//       </SheetTrigger>
-//     </Sheet>
-//     </div>
-
-    
-//   )
-// }
 
